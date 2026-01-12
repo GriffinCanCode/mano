@@ -1,0 +1,32 @@
+# Mano - Hand Gesture Control System for macOS
+
+# Computer Vision
+opencv-python>=4.8.0
+mediapipe>=0.10.9
+
+# macOS System Control
+pyobjc-core>=10.0
+pyobjc-framework-Cocoa>=10.0
+pyobjc-framework-Quartz>=10.0
+pyobjc-framework-ApplicationServices>=10.0
+
+# Input Simulation
+pyautogui>=0.9.54
+pynput>=1.7.6
+
+# Configuration
+pyyaml>=6.0.1
+
+# WebSocket (Electron overlay bridge)
+websockets>=13.0,<14
+
+# Utilities
+numpy>=1.24.0
+orjson>=3.9.0
+
+# Logging
+structlog>=24.0.0
+
+# Voice Input
+vosk>=0.3.44
+sounddevice>=0.4.6

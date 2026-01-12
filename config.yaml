@@ -1,0 +1,155 @@
+# Mano Configuration
+# Hand gesture control system for macOS
+
+camera:
+  index: 0                    # Camera device index
+  width: 480                  # Reduced for faster processing
+  height: 360                 # Reduced for faster processing  
+  fps: 30                     # Target FPS
+  mirror: true                # Mirror image for intuitive control
+
+tracking:
+  max_hands: 1                # Single hand = faster (use 2 if needed)
+  detection_confidence: 0.6   # Lowered for faster detection
+  tracking_confidence: 0.6    # Lowered for smoother tracking
+  model_complexity: 0         # Lite model (~40% faster)
+  use_video_mode: true        # VIDEO mode for temporal tracking (smoother, lower latency)
+
+# === WORKSPACE CALIBRATION (auto-detects your operating space) ===
+calibration:
+  auto_calibrate: true        # Run calibration on startup
+  calibration_duration: 3.0   # Seconds to sample hand movements
+  min_samples_required: 60    # Minimum samples for valid calibration
+  recalibration_interval: 300 # Re-calibrate every 5 minutes (0 to disable)
+  workspace_padding: 0.12     # Larger padding for natural tracking (was 0.08)
+  min_workspace_size: 0.45    # Larger minimum prevents jitter (was 0.3)
+  max_workspace_size: 0.95    # Maximum workspace (nearly full frame)
+  percentile_low: 2.0         # Use 2nd percentile for wider bounds
+  percentile_high: 98.0       # Use 98th percentile for wider bounds
+  baseline_hand_size: 0.15    # Expected hand size at baseline distance
+  depth_smoothing: 0.7        # Smoothing for depth estimation
+  monitor_edge_margin: 50     # Pixels from edge before monitor switch
+  seamless_transition: true   # Smooth cursor across monitors
+
+gestures:
+  # === KALMAN FILTER (predictive tracking - reduces latency by ~30-50ms) ===
+  use_kalman: true            # Enable Kalman filtering for prediction
+  kalman_process_noise: 0.00005   # Lower = smoother but slower to react
+  kalman_measurement_noise: 0.005 # Higher = more smoothing
+  kalman_prediction_frames: 1     # Frames to predict ahead (1 frame = ~33ms latency reduction)
+  
+  # === ADAPTIVE CALIBRATION (auto-adjusts to your hand size/distance) ===
+  use_adaptive_calibration: true  # Auto-adjust thresholds based on hand size
+  
+  # Pinch detection - requires deliberate thumb-index touch
+  pinch_threshold: 0.045      # Base threshold (auto-scaled if calibration enabled)
+  pinch_hold_time: 0.12       # Must hold pinch briefly before activating
+  
+  # Tap detection - finger curl ONLY (velocity tap disabled)
+  tap_velocity: 0.5           # Not used - finger curl tap is primary
+  tap_cooldown: 0.35          # Longer cooldown between taps
+  double_tap_window: 0.35     # Window for double tap
+  finger_curl_max_time: 0.25  # Max time for curl-uncurl to register as tap
+  
+  # Grab detection - requires held fist (stricter thumb detection)
+  grab_hold_time: 0.18        # Longer hold time to prevent accidental grabs
+  release_hold_time: 0.15     # Debounce release
+  
+  # Swipe detection - HORIZONTAL ONLY (swipe up disabled to prevent Mission Control)
+  swipe_distance: 0.2         # Longer distance required
+  swipe_velocity: 0.8         # Much higher velocity needed
+  swipe_hold_time: 0.15       # Must hold open palm before swipe registers
+  swipe_up_enabled: false     # DISABLED - too easy to trigger Mission Control accidentally
+  swipe_up_velocity: 1.2      # If enabled, needs VERY high velocity
+  
+  # Flick scroll - DISABLED (use pinch-scroll instead)
+  flick_velocity: 0.7         # Not used - flick disabled
+  flick_cooldown: 0.25        # Not used
+  flick_enabled: false        # Disabled to prevent accidental triggers
+  
+  # One Euro Filter (fallback if Kalman disabled)
+  filter_freq: 30.0
+  filter_min_cutoff: 1.2      # Higher = more responsive
+  filter_beta: 0.006          # Higher = faster response to movement
+  
+  # Scroll - requires clearer motion (pinch-scroll is primary method)
+  scroll_sensitivity: 1.8     # Lower sensitivity
+  scroll_threshold: 0.025     # Higher threshold to trigger
+  scroll_decay: 0.8           # Momentum decay
+  
+  # Gesture stability - prevents rapid state changes
+  gesture_stability_frames: 3 # Balanced frames for stability
+
+actions:
+  # Cursor - balanced responsiveness
+  cursor_enabled: true
+  cursor_sensitivity: 2.0     # Higher for easier movement (was 1.6)
+  cursor_deadzone: 0.018      # Smaller deadzone for finer control (was 0.025)
+  
+  # Smoothing (velocity-adaptive) - less smoothing for responsiveness
+  point_smoothing: 0.28       # Less smoothing when pointing (was 0.35)
+  drag_smoothing: 0.25        # Less smoothing during drag (was 0.30)
+  drag_velocity_scale: 0.10   # Slightly higher = more responsive (was 0.08)
+  
+  # Clicks
+  click_enabled: true
+  
+  # Dragging
+  drag_enabled: true
+  window_drag: true           # Grab windows too
+  
+  # Scrolling - reduced speeds
+  scroll_enabled: true
+  scroll_base_speed: 1.5      # Lower base scroll
+  scroll_max_speed: 8.0       # Lower max speed
+  
+  # Swipe navigation - longer cooldown
+  swipe_enabled: true
+  swipe_cooldown: 0.8         # Longer cooldown between swipes
+  
+  # Active zone (normalized 0-1) - slightly more generous
+  active_zone:
+    left: 0.08
+    top: 0.08
+    right: 0.92
+    bottom: 0.92
+
+ui:
+  show_overlay: true          # Show debug overlay window
+  show_landmarks: true        # Draw hand landmarks
+  show_connections: true      # Draw finger connections
+  show_gesture_label: true    # Show current gesture
+  show_fps: true              # Show FPS counter
+  show_active_zone: true      # Show active tracking zone
+
+# Electron overlay (GPU-accelerated transparent indicators)
+electron_overlay:
+  enabled: true               # Enable Electron overlay
+  ws_port: 9876               # WebSocket port for Python↔Electron bridge
+  update_fps: 60              # State update rate
+  trail_length: 12            # Cursor trail dots
+  auto_launch: true           # Auto-launch Electron app on start
+
+# Voice input (say "input [text]" to type text)
+voice:
+  enabled: true               # Enable voice input
+  wake_word: "input"          # Word that triggers voice typing
+  model_path: ""              # Empty = auto-download small model (~50MB)
+  sample_rate: 16000          # Audio sample rate
+  block_size: 8000            # Audio block size (~0.5s chunks)
+  typing_delay: 0.01          # Delay between keystrokes
+  feedback_sound: true        # Beep when wake word detected
+
+# Macro recording/playback (record action sequences and replay on trigger)
+macros:
+  enabled: true               # Enable macro system
+  storage_path: "~/.mano/macros"  # Where macros are saved
+  record_trigger: "THUMBS_UP" # Gesture to start/stop recording (hold thumbs up)
+  max_macros: 50              # Maximum number of saved macros
+  playback_speed: 1.0         # 1.0 = normal, 2.0 = 2x speed
+  record_mouse_moves: true    # Record cursor movements in macros
+
+# Keyboard shortcuts (triggered by specific gestures)
+shortcuts:
+  # thumbs_up: spotlight      # Disabled - THUMBS_UP now used for macro recording
+  # Add custom shortcuts here
